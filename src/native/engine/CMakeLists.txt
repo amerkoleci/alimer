@@ -89,15 +89,6 @@ if(WIN32)
     target_link_libraries(${TARGET_NAME} PRIVATE DirectX-Headers)
 endif()
 
-if (NOT EMSCRIPTEN)
-    # Do we support Vulkan on Apple?
-    target_sources(${TARGET_NAME} PRIVATE
-        src/alimer_vma_exports.cpp
-    )
-
-    target_link_libraries(${TARGET_NAME} PRIVATE Vulkan::Headers)
-endif()
-
 # Install
 if (ALIMER_INSTALL)
     install (

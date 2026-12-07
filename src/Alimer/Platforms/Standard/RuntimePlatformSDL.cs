@@ -4,7 +4,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Alimer.Input;
-using Alimer.Numerics;
 using static SDL3;
 using static SDL3.SDL_EventAction;
 using static SDL3.SDL_EventType;

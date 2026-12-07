@@ -67,6 +67,8 @@
     <PackageReference Include="Vortice.Win32.Graphics.Dxgi" Condition="'$(ExcludeD3D12)' != 'true'" PrivateAssets="compile" />
     <PackageReference Include="Vortice.Win32.Graphics.Direct3D12" Condition="'$(ExcludeD3D12)' != 'true'" PrivateAssets="compile" />
     <PackageReference Include="Vortice.Vulkan" Condition="'$(ExcludeVulkan)' != 'true'" PrivateAssets="compile" />
+    <PackageReference Include="Vortice.VulkanMemoryAllocator" Condition="'$(ExcludeVulkan)' != 'true'" PrivateAssets="compile" />
+    <PackageReference Include="Metal.NET" Condition="'$(ExcludeMetal)' != 'true'" PrivateAssets="compile" />
   </ItemGroup>
 
   <!-- Native Libraries-->
@@ -93,7 +95,7 @@
       <Visible>False</Visible>
     </None>
     <None Include="$(AlimerNativeDirectory)win-arm64\SDL3.dll">
-      <CopyToOutputDirectory Condition="('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))) == 'true' or '$(RuntimeIdentifier)' == 'win-arm64'">PreserveNewest</CopyToOutputDirectory>
+      <!--<CopyToOutputDirectory Condition="('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))) == 'true' or '$(RuntimeIdentifier)' == 'win-arm64'">PreserveNewest</CopyToOutputDirectory>-->
       <PackagePath>runtimes\win-arm64\native</PackagePath>
       <Pack>True</Pack>
       <Visible>False</Visible>

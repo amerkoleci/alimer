@@ -2,13 +2,11 @@
 // Licensed under the MIT License (MIT). See LICENSE in the repository root for more information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Vortice.Vulkan;
 using static Alimer.Graphics.Vulkan.VulkanUtils;
+using static Vortice.Vulkan.Vma;
 using static Vortice.Vulkan.Vulkan;
-using static Alimer.Graphics.Vulkan.Vma.VmaMemoryUsage;
-using static Alimer.Graphics.Vulkan.Vma;
-using System.Runtime.InteropServices;
 
 namespace Alimer.Graphics.Vulkan;
 
@@ -192,10 +190,10 @@ internal unsafe class VulkanTexture : Texture
 
         VmaAllocationCreateInfo memoryInfo = new()
         {
-            usage = VMA_MEMORY_USAGE_AUTO,
+            usage = VmaMemoryUsage.Auto,
         };
         VmaAllocationInfo allocationInfo;
-        VkResult result = vmaCreateImage(VkDevice.Allocator, &imageInfo, &memoryInfo, out _handle, out _allocation, &allocationInfo);
+        VkResult result = vmaCreateImage(VkDevice.Allocator, &imageInfo, &memoryInfo, out _handle, out _allocation, out allocationInfo);
         if (result != VK_SUCCESS)
         {
             Log.Error("Vulkan: Failed to create image.");

@@ -5,6 +5,7 @@ using Alimer.Assets;
 using Alimer.Graphics;
 using Alimer.Input;
 using Alimer.Shaders;
+using Slangc.NET;
 
 namespace Alimer.Samples;
 
@@ -135,6 +136,97 @@ public abstract class GraphicsSampleBase : SampleBase
         }
 
         ShaderModuleDescriptor descriptor = new(stage, result.GetByteCode(), entryPoint);
+        return GraphicsDevice.CreateShaderModule(in descriptor);
+    }
+
+    protected ShaderModule CompileShaderModuleNew(
+        string fileName,
+        ShaderStages stage,
+        string entryPoint,
+        Dictionary<string, string>? defines = default,
+        string[]? searchPaths = null)
+    {
+        // https://docs.shader-slang.org/en/latest/external/slang/docs/user-guide/08-compiling.html
+        string shadersPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Shaders");
+        string shaderSourceFileName = Path.ChangeExtension(Path.Combine(shadersPath, fileName), ".slang");
+
+        // TODO: ShaderLibrary (without -entry and -stage)
+        List<string> arguments =
+        [
+            shaderSourceFileName,
+            "-entry", entryPoint.ToString()!,
+            "-stage", stage.ToString().ToLowerInvariant(),
+            "-matrix-layout-row-major",
+            "-preserve-params"
+        ];
+
+        if (defines is not null)
+        {
+            foreach (KeyValuePair<string, string> definePair in defines)
+            {
+                arguments.AddRange(["-D", $"{definePair.Key}={definePair.Value}"]);
+            }
+        }
+
+        if (searchPaths is not null)
+        {
+            foreach (string path in searchPaths)
+            {
+                arguments.AddRange(["-I", path]);
+            }
+        }
+
+        switch (GraphicsDevice.Backend)
+        {
+            case GraphicsBackend.Direct3D12:
+                arguments.AddRange(["-profile", "sm_6_6", "-target", "dxil"]);
+                break;
+
+            case GraphicsBackend.Metal:
+                arguments.AddRange(["-target", "metal"]);
+                break;
+
+            case GraphicsBackend.Vulkan:
+                arguments.AddRange([
+                    "-fvk-use-dx-layout",
+                    "-fvk-use-dx-position-w",
+                    "-fvk-use-entrypoint-name",
+                    "-target",
+                    "spirv"]
+                    );
+
+                const uint ShiftSpaceCount = 8;
+
+                for (int space = 0; space < ShiftSpaceCount; space++)
+                {
+                    arguments.Add("-fvk-b-shift");
+                    arguments.Add($"{VulkanRegisterShift.ContantBuffer}");
+                    arguments.Add($"{space}");
+
+                    arguments.Add("-fvk-t-shift");
+                    arguments.Add($"{VulkanRegisterShift.SRV}");
+                    arguments.Add($"{space}");
+
+                    arguments.Add("-fvk-u-shift");
+                    arguments.Add($"{VulkanRegisterShift.UAV}");
+                    arguments.Add($"{space}");
+
+                    arguments.Add("-fvk-s-shift");
+                    arguments.Add($"{VulkanRegisterShift.Sampler}");
+                    arguments.Add($"{space}");
+                }
+                break;
+        }
+
+        byte[] bytecode = SlangCompiler.CompileWithReflection([.. arguments], out SlangReflection reflection);
+        switch (GraphicsDevice.Backend)
+        {
+            case GraphicsBackend.Metal:
+                string byteCodeStr = System.Text.Encoding.UTF8.GetString(bytecode);
+                break;
+        }
+
+        ShaderModuleDescriptor descriptor = new(stage, bytecode, entryPoint);
         return GraphicsDevice.CreateShaderModule(in descriptor);
     }
 }

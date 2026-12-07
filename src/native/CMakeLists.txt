@@ -60,7 +60,6 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # Include common utilities
 include(GNUInstallDirs)
 include(CMakeDependentOption)
-include(FetchPackage)
 include(CPM)
 
 # Set the default CMAKE_BUILD_TYPE to Release.

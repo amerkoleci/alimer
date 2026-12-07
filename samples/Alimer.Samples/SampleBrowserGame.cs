@@ -3,7 +3,6 @@
 
 using System.Diagnostics;
 using System.Numerics;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Alimer.Audio;
@@ -15,7 +14,6 @@ using Alimer.Serialization;
 
 namespace Alimer.Samples;
 
-// https://github.com/dotnet/runtime/tree/main/src/tests/nativeaot
 public sealed class SampleBrowserGame : Game
 {
     private SampleBase _runningSample = null!;

@@ -3,9 +3,7 @@
 
 using Alimer.Utilities;
 using Vortice.Vulkan;
-using static Alimer.Graphics.Vulkan.Vma;
-using static Alimer.Graphics.Vulkan.Vma.VmaMemoryUsage;
-using static Alimer.Graphics.Vulkan.Vma.VmaAllocatorCreateFlags;
+using static Vortice.Vulkan.Vma;
 using static Vortice.Vulkan.Vulkan;
 using static Alimer.Graphics.Vulkan.VulkanUtils;
 using System.Collections.Concurrent;
@@ -488,48 +486,43 @@ internal unsafe partial class VulkanGraphicsDevice : GraphicsDevice
 #endif
 
         // Core in 1.3
-        VmaAllocatorCreateFlags allocatorFlags = VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE4_BIT;
+        VmaAllocatorCreateFlags allocatorFlags = VmaAllocatorCreateFlags.KHRMaintenance4;
 
         if (_adapter.Extensions.MemoryBudget)
         {
-            allocatorFlags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
+            allocatorFlags |= VmaAllocatorCreateFlags.EXTMemoryBudget;
         }
 
         if (_adapter.Features12.bufferDeviceAddress)
         {
-            allocatorFlags |= VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
+            allocatorFlags |= VmaAllocatorCreateFlags.BufferDeviceAddress;
         }
 
         if (_adapter.Extensions.AMD_DeviceCoherentMemory)
         {
-            allocatorFlags |= VMA_ALLOCATOR_CREATE_AMD_DEVICE_COHERENT_MEMORY_BIT;
+            allocatorFlags |= VmaAllocatorCreateFlags.AMDDeviceCoherentMemory;
         }
 
         if (_adapter.Extensions.MemoryPriority)
         {
-            allocatorFlags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_PRIORITY_BIT;
+            allocatorFlags |= VmaAllocatorCreateFlags.EXTMemoryPriority;
         }
 
         if (_adapter.Maintenance5)
         {
-            allocatorFlags |= VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE5_BIT;
+            allocatorFlags |= VmaAllocatorCreateFlags.KHRMaintenance5;
         }
 
-
-        VmaVulkanFunctions functions = default;
-        functions.vkGetInstanceProcAddr = vkGetInstanceProcAddr_ptr;
-        functions.vkGetDeviceProcAddr = ((delegate* unmanaged<VkDevice, byte*, PFN_vkVoidFunction>)_adapter.VkGraphicsManager.InstanceApi.vkGetDeviceProcAddr_ptr.Value);
 
         VmaAllocatorCreateInfo allocatorCreateInfo = new()
         {
             physicalDevice = PhysicalDevice,
             device = _handle,
-            // pVulkanFunctions = &functions,
             instance = _adapter.VkGraphicsManager.Instance,
             vulkanApiVersion = new VkVersion(0, 1, _adapter.ApiVersion.Minor, 0),
             flags = allocatorFlags,
         };
-        vmaCreateAllocator(_adapter.VkGraphicsManager.InstanceApi, &allocatorCreateInfo, out _allocator).CheckResult();
+        vmaCreateAllocator(in allocatorCreateInfo, out _allocator).CheckResult();
 
         // Queues
         for (int i = 0; i < (int)CommandQueueType.Count; i++)
@@ -784,7 +777,7 @@ internal unsafe partial class VulkanGraphicsDevice : GraphicsDevice
             {
                 preferredFlags = VkMemoryPropertyFlags.DeviceLocal
             };
-            vmaCreateBuffer(_allocator, &bufferInfo, &allocInfo, out _nullBuffer, out _nullBufferAllocation).CheckResult();
+            vmaCreateBuffer(_allocator, in bufferInfo, in allocInfo, out _nullBuffer, out _nullBufferAllocation).CheckResult();
 
             VkBufferViewCreateInfo viewInfo = new()
             {
@@ -807,20 +800,20 @@ internal unsafe partial class VulkanGraphicsDevice : GraphicsDevice
             imageInfo.usage = VkImageUsageFlags.Sampled | VkImageUsageFlags.Storage;
             imageInfo.flags = 0;
 
-            allocInfo.usage = VMA_MEMORY_USAGE_GPU_ONLY;
+            allocInfo.usage = VmaMemoryUsage.GpuOnly;
 
             imageInfo.imageType = VkImageType.Image1D;
-            vmaCreateImage(_allocator, &imageInfo, &allocInfo, out _nullImage1D, out _nullImageAllocation1D).CheckResult();
+            vmaCreateImage(_allocator, in imageInfo, in allocInfo, out _nullImage1D, out _nullImageAllocation1D).CheckResult();
 
             imageInfo.imageType = VkImageType.Image2D;
             imageInfo.flags = VkImageCreateFlags.CubeCompatible;
             imageInfo.arrayLayers = 6;
-            vmaCreateImage(_allocator, &imageInfo, &allocInfo, out _nullImage2D, out _nullImageAllocation2D).CheckResult();
+            vmaCreateImage(_allocator, in imageInfo, in allocInfo, out _nullImage2D, out _nullImageAllocation2D).CheckResult();
 
             imageInfo.imageType = VkImageType.Image3D;
             imageInfo.flags = 0;
             imageInfo.arrayLayers = 1;
-            vmaCreateImage(_allocator, &imageInfo, &allocInfo, out _nullImage3D, out _nullImageAllocation3D).CheckResult();
+            vmaCreateImage(_allocator, in imageInfo, in allocInfo, out _nullImage3D, out _nullImageAllocation3D).CheckResult();
 
             // Transitions:
             {

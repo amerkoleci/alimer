@@ -4,9 +4,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Vortice.Vulkan;
-using static Alimer.Graphics.Vulkan.Vma;
-using static Alimer.Graphics.Vulkan.Vma.VmaAllocationCreateFlags;
-using static Alimer.Graphics.Vulkan.Vma.VmaMemoryUsage;
+using static Vortice.Vulkan.Vma;
 using static Vortice.Vulkan.Vulkan;
 
 namespace Alimer.Graphics.Vulkan;
@@ -92,21 +90,21 @@ internal unsafe class VulkanBuffer : GraphicsBuffer
         if (descriptor.MemoryType == MemoryType.Readback)
         {
             createInfo.usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-            allocationCreateFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+            allocationCreateFlags = VmaAllocationCreateFlags.HostAccessRandom | VmaAllocationCreateFlags.Mapped;
         }
         else if (descriptor.MemoryType == MemoryType.Upload)
         {
             createInfo.usage |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-            allocationCreateFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+            allocationCreateFlags = VmaAllocationCreateFlags.HostAccessSequentialWrite | VmaAllocationCreateFlags.Mapped;
         }
 
         VmaAllocationCreateInfo memoryInfo = new()
         {
             flags = allocationCreateFlags,
-            usage = VMA_MEMORY_USAGE_AUTO,
+            usage = VmaMemoryUsage.Auto,
         };
         VmaAllocationInfo allocationInfo;
-        VkResult result = vmaCreateBuffer(device.Allocator, &createInfo, &memoryInfo, out _handle, out _allocation, &allocationInfo);
+        VkResult result = vmaCreateBuffer(device.Allocator, in createInfo, in memoryInfo, out _handle, out _allocation, &allocationInfo);
 
         if (result != VK_SUCCESS)
         {
@@ -119,7 +117,7 @@ internal unsafe class VulkanBuffer : GraphicsBuffer
             OnLabelChanged(descriptor.Label!);
         }
 
-        if ((memoryInfo.flags & VMA_ALLOCATION_CREATE_MAPPED_BIT) != 0)
+        if ((memoryInfo.flags & VmaAllocationCreateFlags.Mapped) != 0)
         {
             _pMappedData = allocationInfo.pMappedData;
             _mappedSize = allocationInfo.size;
