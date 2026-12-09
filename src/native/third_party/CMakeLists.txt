@@ -154,7 +154,7 @@ if (NOT (EMSCRIPTEN OR ANDROID))
     CPMAddPackage(
         NAME SDL
         GITHUB_REPOSITORY libsdl-org/SDL
-        GIT_TAG release-3.4.20
+        GIT_TAG release-3.4.22
         OPTIONS
             "SDL_SHARED ON"
             "SDL_STATIC OFF"
